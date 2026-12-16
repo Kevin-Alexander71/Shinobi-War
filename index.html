@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es" data-gfx="medium">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050608">
+<title>Shinobi War</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<main id="app" data-scr="menu">
+
+  <!-- MENÚ PRINCIPAL: portada (imagen definida en css/styles.css → variable --portada), brasas y emblema -->
+  <section id="menu" class="screen on">
+    <div class="mbg">
+      <div class="fog f1"></div><div class="fog f2"></div><div class="embers" id="mEmbers"></div>
+    </div>
+    <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8edf5"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#7c8493"/></linearGradient>
+        <radialGradient id="ec"><stop offset="0" stop-color="#e0182b"/><stop offset="1" stop-color="#5e0810"/></radialGradient>
+      </defs>
+      <g class="ring"><circle cx="60" cy="60" r="57" fill="none" stroke="url(#eg)" stroke-width="1.5"/><circle cx="60" cy="60" r="51" fill="none" stroke="#7c8493" stroke-width=".8" stroke-dasharray="3 5"/></g>
+      <path d="M60 6 72 48 114 60 72 72 60 114 48 72 6 60 48 48Z" fill="url(#ec)" stroke="url(#eg)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="17" fill="#07080b" stroke="url(#eg)" stroke-width="1.5"/>
+      <text x="60" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#e8edf5" font-family="Shippori Mincho B1,serif">忍</text>
+    </svg>
+    <!-- Título, subtítulo y botones: todo dentro de .brand (posición en css/styles.css → --brand-top).
+         Botones: .gbtn.gold (aura dorada) y .gbtn.ice (aura hielo) -->
+    <div class="brand">
+      <h1>SHINOBI WAR</h1><p class="sub" data-t="tag"></p>
+      <div class="menubtns">
+        <button class="gbtn gold" id="bPlay" data-t="play"></button>
+        <button class="gbtn ice" id="bOpts" data-t="options"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY: perfil + Partida Amistosa / Partida Online (lógica en js/game.js → sección 9) -->
+  <section id="lobby" class="screen scroll">
+    <div class="mbg"><div class="fog f1"></div><div class="embers" id="lEmbers"></div></div>
+    <!-- El perfil vive ahora en la esquina superior izquierda (#hudProf, al final de #app) -->
+    <!-- Racha y mejor racha: chips pequeños junto al perfil (#hudStreak, al final de #app) -->
+    <!-- Submodo (vale para Amistosa, 2 vs 2 y Online): MODO CLÁSICO / MODO CAOS -->
+    <div class="seg" id="seg">
+      <button data-sub="team" data-t="subTeam"></button><button data-sub="random" data-t="subRand"></button>
+    </div>
+    <!-- Modos -->
+    <div class="modes" id="modes">
+      <button class="mode" id="mFriendly"><b data-t="friendly"></b></button>
+      <button class="mode" id="mDuo"><b data-t="duo"></b></button>
+      <button class="mode" id="mOnline"><b data-t="online"></b></button>
+    </div>
+    <!-- Sala online (se muestra al pulsar Partida Online) -->
+    <div class="panel room" id="room" hidden>
+      <label data-t="online"></label>
+      <div class="stack">
+        <div class="row2"><button class="btn sm" id="rCreate" data-t="createRoom"></button><button class="btn sm" id="rInvite" data-t="invite"></button></div>
+        <input id="rCode" maxlength="5" placeholder="CÓDIGO" aria-label="Código" autocomplete="off" autocapitalize="characters">
+        <button class="btn sm" id="rJoin" data-t="joinRoom"></button>
+      </div>
+      <p class="roomst" id="roomSt"></p>
+    </div>
+    <!-- COOPERATIVO: elige con quién juegas (bots / amigos reales). Lógica en js/game.js → sección 9b -->
+    <div class="panel coop" id="coop" hidden>
+      <label data-t="duo"></label>
+      <div class="copts" id="coopOpts"></div>
+      <div class="stack" id="coopRoom">
+        <div class="row2" id="coopRoomRow"><button class="btn sm" id="cCreate" data-t="createRoom"></button><button class="btn sm" id="cInvite" data-t="invite"></button></div>
+        <div class="stack" id="coopJoinRow"><input id="cCode" maxlength="5" placeholder="CÓDIGO" aria-label="Código" autocomplete="off" autocapitalize="characters"><button class="btn sm" id="cJoin" data-t="joinRoom"></button></div>
+      </div>
+      <p class="roomst" id="coopSt"></p>
+      <button class="btn red" id="cPlay" data-t="play"></button>
+    </div>
+    <p class="lobmsg" id="lobMsg"></p>
+    <div class="row"><button class="btn sm" id="lTeam" data-t="teamEd"></button><button class="btn sm" id="lShop" data-t="shop"></button></div>
+    <!-- Historial rápido (últimas partidas) -->
+    <div class="panel hist"><label data-t="history"></label><ul id="histList"></ul></div>
+    <button class="btn" id="lBack" data-t="back"></button>
+  </section>
+
+  <!-- EDITOR DE EQUIPO: 4 titulares + 1 reserva (Muerte Súbita). Lógica en js/game.js → sección 11 -->
+  <section id="team" class="screen scroll">
+    <div class="mbg"><div class="embers" id="tEmbers"></div></div>
+    <h2 data-t="teamEd"></h2>
+    <div class="slots" id="slots"></div>
+    <p class="tcount" id="tCount"></p>
+    <p class="tsyn" id="tSyn"></p>
+    <div class="chips" id="tSort"></div>
+    <div class="cgrid" id="tGrid"></div>
+    <div class="row"><button class="btn sm red" id="tSave" data-t="save"></button><button class="btn sm" id="tAuto" data-t="auto"></button><button class="btn sm" id="tClear" data-t="clear"></button></div>
+    <button class="btn" id="tBack" data-t="back"></button>
+  </section>
+
+  <!-- TIENDA / CANJE con Ryō -->
+  <section id="shop" class="screen scroll">
+    <div class="mbg"><div class="embers" id="sEmbers"></div></div>
+    <h2 data-t="shop"></h2>
+    <div class="cgrid" id="shGrid"></div>
+    <div class="buybar" id="buyBar" hidden><span id="buyTxt"></span><button class="btn sm red" id="buyBtn" data-t="buy"></button></div>
+    <button class="btn" id="shBack" data-t="back"></button>
+  </section>
+
+  <!-- OPCIONES -->
+  <section id="opts" class="screen scroll">
+    <div class="mbg"><div class="fog f1"></div><div class="embers" id="oEmbers"></div></div>
+    <h2 data-t="options"></h2>
+    <div class="panel">
+      <label data-t="language"></label>
+      <div class="row"><button class="btn sm" data-lang="es">Español</button><button class="btn sm" data-lang="en">English</button></div>
+      <label data-t="gfx"></label>
+      <div class="row gfxrow"><button class="btn sm" data-gfx="high" data-t="gfxHigh"></button><button class="btn sm" data-gfx="medium" data-t="gfxMed"></button><button class="btn sm" data-gfx="low" data-t="gfxLow"></button></div>
+      <p class="gfxnote" id="gfxNote"></p>
+      <label data-t="music"></label><input type="range" id="rMusic" min="0" max="1" step="0.05">
+      <label data-t="sfx"></label><input type="range" id="rSfx" min="0" max="1" step="0.05">
+      <label data-t="credits"></label>
+      <p class="credit"><span data-t="createdBy"></span><br><b>Kevin González</b></p>
+    </div>
+    <button class="btn" id="bBack" data-t="back"></button>
+  </section>
+
+  <!-- BATALLA -->
+  <section id="game" class="screen">
+    <div class="scene" id="scene"></div>
+    <header class="hud">
+      <button class="btn sm" id="bQuit" aria-label="Menu">☰</button>
+      <div class="score"><span data-t="you"></span><b id="sMe">0</b><em id="rnd"></em><b id="sAi">0</b><span data-t="rival"></span></div>
+      <div id="time">45</div>
+    </header>
+    <div class="timebar"><i id="bar"></i></div>
+    <!-- Aviso x2: píldora compacta, siempre visible (también dentro del inspector: #ibonus) -->
+    <div class="bonus" id="bonus"></div>
+    <div class="synchip" id="synchip"></div>
+    <div class="rivalrow" id="rivalHand"></div>
+    <div class="arena">
+      <div class="side"><div class="slot" id="slotMe"></div><div class="rdy" id="rdyMe"><i></i><b data-t="you"></b><em data-t="ready"></em></div></div>
+      <div class="side"><div class="slot" id="slotAi"></div><div class="rdy" id="rdyAi"><i></i><b data-t="rival"></b><em data-t="ready"></em></div></div>
+      <div class="vs">VS</div>
+      <!-- Tabla comparativa del choque (Nin/Cha/Tai/Gen de ambos lados) -->
+      <div class="cmp" id="cmp"></div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div class="allyrow" id="allyHand"></div>
+    <div class="fan" id="fan"></div>
+
+    <!-- INSPECTOR: carta grande deslizable -->
+    <div class="insp" id="insp">
+      <div class="bonus ibonus" id="ibonus"></div>
+      <button class="arrow l" id="aL" aria-label="‹">‹</button>
+      <button class="arrow r" id="aR" aria-label="›">›</button>
+      <div class="track" id="track"></div>
+      <div class="ibtns"><button class="btn red" id="iPick" data-t="choose"></button><button class="btn" id="iSwap"></button></div>
+    </div>
+
+    <div class="intro" id="intro">
+      <i class="slash"></i>
+      <div class="who l"><b class="sig">忍</b><h3 id="iNameL"></h3><p id="iSubL"></p></div>
+      <div class="bigvs">VS</div>
+      <div class="who r"><b class="sig">敵</b><h3 id="iNameR"></h3><p id="iSubR"></p></div>
+    </div>
+    <!-- Destello de inicio de ronda -->
+    <div class="rflash" id="rflash"></div>
+    <div class="final" id="final"></div>
+    <!-- MUERTE SÚBITA: atmósfera roja sangre + destello de alerta (css .sd) -->
+    <div class="sdfx" id="sdfx"></div>
+    <div class="sudden" id="sudden"><i class="slash"></i><h2 data-t="sudden"></h2><p data-t="suddenSub"></p></div>
+  </section>
+
+  <!-- MARCO SUPERIOR (lobby / equipo / tienda): fondo negro-carmesí fijo para que el contenido no se vea detrás del perfil, Ryō y racha al deslizar -->
+  <div class="hudbar" id="hudBar" aria-hidden="true"></div>
+
+  <!-- PERFIL (esquina superior izquierda): solo en Lobby. Se rellena en js/game.js → paintProfile. Estilos: css/styles.css → v3 -->
+  <div class="hudprof" id="hudProf">
+    <div class="hp-av"><b>忍</b></div>
+    <div class="hp-info">
+      <input id="pName" maxlength="14" autocomplete="off" aria-label="Nombre">
+      <div class="hp-rank"><em id="pRank"></em><span class="hp-bar"><i id="pBar"></i></span></div>
+      <div class="hp-stats">
+        <span><b id="stPlayed">0</b><small data-t="played"></small></span>
+        <span><b id="stWins">0</b><small data-t="wins"></small></span>
+        <span><b id="stLoss">0</b><small data-t="losses"></small></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RACHA / MEJOR: chips pequeños (solo Lobby), pegados al lado del perfil -->
+  <div class="hudstreak" id="hudStreak">
+    <span><small data-t="streak"></small><b id="stStreak">0</b></span>
+    <span><small data-t="best"></small><b id="stBest">0</b></span>
+  </div>
+
+  <!-- RYŌ (esquina superior derecha): Lobby, Editor de equipo y Tienda. Moneda circular con agujero cuadrado -->
+  <div class="ryohud" id="ryoHud" aria-label="Ryō">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <defs><radialGradient id="ryoCoin" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff2b0"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#7a5a10"/></radialGradient></defs>
+      <circle cx="16" cy="16" r="14.5" fill="url(#ryoCoin)" stroke="#5a3f08" stroke-width="1.2"/>
+      <circle cx="16" cy="16" r="11.4" fill="none" stroke="#fff2b0" stroke-opacity=".55" stroke-width=".8"/>
+      <rect x="11.5" y="11.5" width="9" height="9" fill="#07080b" stroke="#5a3f08" stroke-width="1.2"/>
+    </svg>
+    <b id="stRyo">0</b>
+  </div>
+
+  <!-- SELECTOR DE ESCENARIO (antes de cada partida). Lógica en js/game.js → sección 5 -->
+  <div class="ssel" id="ssel" hidden>
+    <div class="ss-in">
+      <h2 data-t="sceneTitle"></h2>
+      <div class="ss-main">
+        <div class="ss-prev" id="ssPrev"><img class="a" alt="" draggable="false"><img class="b" alt="" draggable="false"><div class="ss-dice" id="ssDice"></div><p id="ssName"></p></div>
+        <div class="ss-grid" id="ssGrid"></div>
+        <div class="ss-status"><span id="ssJ1"><b data-t="j1"></b><em></em></span><span id="ssJ2"><b data-t="j2"></b><em></em></span></div>
+        <div class="ss-btns"><button class="btn red" id="ssOk" data-t="pickScene"></button><button class="btn" id="ssBack" data-t="back"></button></div>
+      </div>
+      <div class="ss-duel" id="ssDuel"></div>
+    </div>
+  </div>
+  <div class="ryotoast" id="ryoToast"></div>
+
+</main>
+<script src="js/cards.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
